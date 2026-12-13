@@ -21,26 +21,25 @@ function inSocket(col,row){
 // follows the upper and lower wet margins from tear duct to temple.
 // Separate X coordinates let the lower lid turn back around the cornea.
 const eyeMargins={
-  // Maru's round inner corners and Kuru's slightly lower, closer set
-  // eyes, in the coordinate system of the two portrait texture tiles.
+  // Maru and Kuru use the full 1254px portraits, levelled on their pupils.
   blaze:{
     R:[
-      [[-48,14],[-47,1],[-42,-13],[-34,-26],[-22,-36],[-8,-41],[8,-42],[23,-38],[36,-30],[45,-18],[49,-6]],
-      [[-48,14],[-43,25],[-34,34],[-20,41],[-5,44],[10,43],[23,38],[34,30],[43,19],[48,6],[49,-6]]
+      [[-72,56],[-73,40],[-71,24],[-65,8],[-57,-7],[-45,-21],[-32,-35],[-16,-47],[3,-54],[21,-58],[39,-60],[56,-56],[70,-50],[80,-37],[87,-21],[88,-5]],
+      [[-72,56],[-61,64],[-44,69],[-27,74],[-9,79],[8,79],[26,75],[43,68],[58,59],[71,45],[80,29],[87,12],[88,-5]]
     ],
     L:[
-      [[-48,14],[-46,0],[-42,-14],[-33,-27],[-21,-36],[-7,-42],[9,-43],[24,-39],[37,-30],[46,-18],[49,-6]],
-      [[-48,14],[-43,25],[-34,34],[-20,41],[-4,44],[11,43],[24,38],[35,30],[43,19],[48,6],[49,-6]]
+      [[-83,53],[-85,39],[-82,21],[-78,5],[-68,-12],[-56,-25],[-40,-39],[-23,-50],[-5,-58],[14,-60],[32,-60],[49,-55],[65,-46],[77,-32],[84,-17],[85,-7]],
+      [[-83,53],[-72,63],[-54,70],[-37,78],[-17,82],[2,80],[21,76],[40,69],[57,57],[69,43],[79,26],[84,7],[85,-7]]
     ]
   },
   spot:{
     R:[
-      [[-46,19],[-45,6],[-40,-9],[-33,-21],[-22,-31],[-10,-37],[4,-39],[18,-37],[31,-32],[40,-24],[45,-14]],
-      [[-46,19],[-41,27],[-31,34],[-17,39],[-4,41],[10,39],[24,34],[35,25],[42,13],[45,0],[45,-14]]
+      [[-80,56],[-81,39],[-79,20],[-71,2],[-59,-15],[-45,-27],[-29,-38],[-12,-45],[5,-49],[24,-50],[42,-48],[58,-43],[71,-33],[78,-20],[80,-5]],
+      [[-80,56],[-66,62],[-48,65],[-30,72],[-12,74],[7,73],[25,69],[43,61],[58,49],[69,32],[76,14],[80,-5]]
     ],
     L:[
-      [[-46,19],[-45,5],[-40,-9],[-32,-22],[-21,-32],[-9,-37],[4,-39],[19,-37],[31,-32],[41,-24],[45,-14]],
-      [[-46,19],[-41,27],[-30,34],[-17,39],[-3,41],[11,39],[24,34],[35,25],[42,13],[45,0],[45,-14]]
+      [[-79,56],[-81,38],[-77,20],[-71,2],[-59,-14],[-44,-28],[-27,-39],[-10,-46],[8,-49],[27,-49],[46,-45],[60,-37],[71,-24],[76,-8]],
+      [[-79,56],[-65,63],[-47,67],[-29,72],[-10,75],[8,73],[27,68],[43,59],[57,46],[67,29],[74,10],[76,-8]]
     ]
   },
   chi:{
@@ -77,7 +76,11 @@ const eyeMargins={
 
 function marginCurve(id,side,upper){
   const points=eyeMargins[id][side][upper?0:1];
-  return new THREE.SplineCurve(points.map(([x,y])=>new THREE.Vector2(x,y)));
+  // Kuru has a slightly rounder opening in the two photos than in
+  // the generated portrait. Lift the upper lid, preserving both corners.
+  const lift=id==='spot'&&upper?10:0;
+  return new THREE.SplineCurve(points.map(([x,y],i)=>
+    new THREE.Vector2(x,y-lift*Math.sin(Math.PI*i/(points.length-1)))));
 }
 
 // Each opening replaces a rectangle of the head grid. Both lids meet the
@@ -175,7 +178,11 @@ function makeEyes(spec,head,headPoint,fur,uniforms,maps){
         const blend=p.z+(z+.012-p.z)*contact;
         p.z=max(blend,z+.009);
         // At closure both margins must coincide outside the cornea.
-        if(j===0)p.z-=strength*.001;
+        if(j===0){
+          // Meet the cornea even at the oblique inner corner, where
+          // a raised rim would leave a gap visible in profile.
+          p.z+=eye.fitRim?(z-.0008-p.z)*strength:-strength*.001;
+        }
         return p;
       }
       const lid={name,cols,rows,spread,lift,surface,columns,end,up};

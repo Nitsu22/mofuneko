@@ -57,6 +57,14 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     ring[1]*=1-spec.jaw*soft(-.12,-.68,ring[0]);
     ring[5]-=spec.jaw*.46*soft(-.13,-.36,ring[0])*soft(-.82,-.63,ring[0]);
   }
+  // Both juveniles have a shorter chin and a shallower slope
+  // between the temples and the forehead than the adult cats.
+  if(spec.chin)for(const ring of skull){
+    const y=ring[0];
+    ring[1]*=1+.045*soft(.08,.52,y)-.022*bell((y+.19)/.185);
+    ring[0]+=spec.chin*soft(-.47,-.88,y);
+    ring[5]+=.043*bell((y+.44)/.096)-.023*bell((y+.576)/.089);
+  }
   function skullAt(y){
     let i=0;
     while(i<skull.length-2 && skull[i+1][0]<y)i++;
@@ -79,21 +87,40 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     return side+(face-side)*c+sculpt*soft(.02,.453,c);
   }
   function headPoint(u,v){
-    const y=-.861+1.806*(.5-.5*cos(PI*v)),row=skullAt(y);
+    const t=.5-.5*cos(PI*v);
+    const y=-.861+1.806*t+(spec.chin??0)*soft(.218,0,t),row=skullAt(y);
     const [,width,side,back]=row, x=width*sin(TAU*u),c=cos(TAU*u);
     // The crown slopes down to the scruff. The chin has a soft underside.
     const z=c>0?depth(x,y,row):side+(side-back)*c;
     const round=.107*soft(.47,.96,y)-.327*soft(.07,-.92,z)*soft(-.47,.46,y);
-    return new V(x,y+round,z);
+    return new V(x,y+round+(spec.crown??0)*soft(.51,.95,y),z);
   }
   // Broad, cupped ear base with a folded outer rim and a forward facing tip.
+  const pinna=[
+    [-.047,0,-.091,0],[-.036,.228,-.044,.21],[-.018,.326,.031,.314],
+    [.004,.38,.045,.317],[.026,.413,.068,.298],[.065,.399,.09,.251],
+    [.102,.357,.121,.203],[.155,.294,.143,.153],[.215,.22,.162,.11],
+    [.265,.14,.187,.079],[.31,0,.202,0]
+  ];
   function earPoint(u,h){
     const c=cos(TAU*u),s=sin(TAU*u);
-    const root=spec.earHeight?soft(.12,.53,h):1;
-    const r=pow(1-h,.521)*(1-.12*h)*soft(0,.322,h)*(.72+.28*root);
+    if(spec.earYaw){
+      // Wide, nearly vertical outer edge. The inside sweeps into the
+      // forehead. A folded lip surrounds the shallow bowl of each ear.
+      const [cx,rx,cz,rz]=section(pinna,h*(pinna.length-1));
+      // Round off the last few millimetres instead of finishing in a spike.
+      const tip=soft(.848,1,h);
+      const height=h+(1-h)*tip*tip;
+      const radius=rx*(1+.03*tip);
+      const rim=bell((abs(s)-.82)/.137)*max(0,c);
+      const recess=soft(.19,.98,c)*soft(.13,.46,h)*soft(1,.57,h);
+      return new V(cx+radius*s,1.369*height-.121+.096*c*rx*(1-tip),
+        cz+rz*c+.158*rim*rx*(1-tip)-.191*recess);
+    }
+    const r=pow(1-h,.521)*(1-.12*h)*soft(0,.322,h);
     const rim=.047*bell((abs(s)-.846)/.135)*max(0,c);
     const bowl=.289*soft(.05,.994,c)*sin(h*PI);
-    return new V((.447*s-.044*c)*r+.345*h-.089*(1-root),1.369*h-.121+.048*c*r,
+    return new V((.447*s-.044*c)*r+.345*h,1.369*h-.121+.048*c*r,
       (.51*c+.067*s+rim)*r+.347*h-.092-bowl);
   }
   // Control points measured in the floor frame. The hook is a short
@@ -245,10 +272,11 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
       flow.set(x*(.57+front*1.15),-.68+front*(brow*(1.31+1.03*y)-.296*cheek)-throat,-.98+.439*front);
     }else if(part==='ear'){
       flow.set(.45,1,-.24);
-      length=.36+.45*soft(.45,.095,y);
+      length=(.36+.45*soft(.45,.095,y))*(spec.earYaw?1-.72*soft(.89,1.24,y):1);
       if(cos(a)>.37){
         flow.set(-1.484*sin(a),.59+.16*sin(12*y),-.15);
         length=.19+(guard?1.51:1.04)*soft(.36,.86,abs(sin(a)))*soft(1.07,.51,y);
+        if(spec.earYaw)length*=1-.55*soft(1.13,1.24,y);
       }
     }else if(part==='body'){
       const h=cos(a),f=abs(sin(a));
@@ -420,6 +448,7 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   }
 
   function whisker(points,width,opacity){
+    if(spec.chin){width*=.76;opacity*=.74;}
     const path=points.length===4 ? new THREE.CubicBezierCurve3(...points) : new THREE.QuadraticBezierCurve3(...points);
     const geo=new THREE.TubeGeometry(path,24,width,5,false);
     const {position,uv}=geo.attributes,pt=new V();
@@ -439,7 +468,7 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   for(const s of [-1,1]){
     const ear=group(head,.578*s,.305,.153-(spec.earTilt ? .024 : .079)*s);
     ear.scale.set(s,spec.earHeight??1,1);
-    ear.rotation.y=s*.716;
+    ear.rotation.y=s*(spec.earYaw??.716);
     ear.rotation.z=-s*(spec.earTilt??.014);
     ears.push(ear);
     fur(ear,'ear',earPoint,12300,s);
@@ -449,7 +478,7 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     // The whisker curves are independent of the number of guard hairs.
     seed=s===1?21397:15621;
     for(let i=0;i<8;i++){
-      const x=s*(.166+.052*(i%3)),y=-.449-i*.021;
+      const x=s*((spec.chin?.237:.166)+.052*(i%3)),y=-.449-i*.021;
       const sweep=.153*cos(i*.957)+.062*(random()-.5);
       whisker([new V(x,y,depth(x,y)+.001),
         new V(.577*s,y+.063-.012*i,.987+.015*cos(i*.68)),
