@@ -65,6 +65,10 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     ring[0]+=spec.chin*soft(-.47,-.88,y);
     ring[5]+=.043*bell((y+.44)/.096)-.023*bell((y+.576)/.089);
   }
+  // Blend the cheek into the temples over a broad arc. The forward
+  // volume starts lower, clear of the eyelids and the nose bridge.
+  const cheekFullness=y=>spec.cheek*soft(.14,-.4,y)*soft(-.79,-.45,y);
+  if(spec.cheek)for(const ring of skull)ring[1]+=cheekFullness(ring[0]);
   function skullAt(y){
     let i=0;
     while(i<skull.length-2 && skull[i+1][0]<y)i++;
@@ -84,7 +88,8 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     const sculpt=(mid-face)*bell(x/spread)-.159*socket+.074*bell((a-.414)/.192,(y-.095)/.152)+.037*brow+.063*cheek
       +.085*pad+.023*nose-.015*lip-.016*bell((a-.113)/.037,(y+.437)/.031)
       -.01*bell((a-.159)/.217,(y+.699-.078*a)/.037);
-    return side+(face-side)*c+sculpt*soft(.02,.453,c);
+    const fullness=spec.cheek?cheekFullness(y)*.86*bell((a-.49)/.36)*soft(.11,.33,a)*soft(-.06,-.25,y):0;
+    return side+(face-side)*c+(sculpt+fullness)*soft(.02,.453,c);
   }
   function headPoint(u,v){
     const t=.5-.5*cos(PI*v);
