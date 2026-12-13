@@ -26,12 +26,12 @@ button:focus-visible { outline:3px solid #a54c24; outline-offset:5px; }
 #scene.pet { cursor:url(assets/hand.svg) 16 9, grab; }
 header {
   position:absolute; top:calc(clamp(22px,4.2vh,48px) + env(safe-area-inset-top)); left:var(--pad); right:var(--pad);
-  display:flex; align-items:center; justify-content:space-between; pointer-events:none;
+  display:flex; align-items:center; justify-content:space-between; gap:8vw; pointer-events:none;
 }
 h1 { margin:0; display:flex; gap:10px; align-items:center; }
 h1 img { height:clamp(29px,2.9vw,43px); }
+h1 img:last-child { aspect-ratio:113/40; }
 h1 img:first-child { height:clamp(33px,3.2vw,49px); transform:rotate(-16deg); }
-.tools { display:flex; align-items:center; gap:14px; pointer-events:auto; }
 .round {
   height:clamp(46px,3.9vw,60px); aspect-ratio:1; border-radius:50%;
   background:#fffcf5e0; display:grid; place-items:center;
@@ -41,7 +41,7 @@ h1 img:first-child { height:clamp(33px,3.2vw,49px); transform:rotate(-16deg); }
 .round svg { width:51%; height:51%; stroke:currentColor; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:2.1; }
 #help svg { stroke-width:2.55; }
 footer {
-  position:absolute; bottom:calc(clamp(24px,4vh,60px) + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  position:absolute; bottom:calc(clamp(24px,4vh,60px) + env(safe-area-inset-bottom)); left:var(--pad); right:var(--pad);
   text-align:center; pointer-events:none;
 }
 #hint {
@@ -92,7 +92,6 @@ kbd { background:#f5e6d7; padding:4px 6px; border-radius:6px; }
   h1 { gap:7px; }
   h1 img { height:27px; }
   h1 img:first-child { height:31px; }
-  .tools { gap:10px; }
   .round { height:42px; }
   #picker { gap:7.7vw; }
   #hint { margin-bottom:4.3vh; }
@@ -104,7 +103,6 @@ kbd { background:#f5e6d7; padding:4px 6px; border-radius:6px; }
   header { top:14px; }
   h1 img { height:22px; }
   h1 img:first-child { height:26px; }
-  .tools { gap:9px; }
   .round { height:36px; }
   footer { bottom:calc(12px + env(safe-area-inset-bottom)); }
   #hint { margin-bottom:14px; font-size:12px; }
@@ -123,6 +121,7 @@ kbd { background:#f5e6d7; padding:4px 6px; border-radius:6px; }
 #scene, #scene.rotate { cursor:grab; }
 #scene.turning { cursor:grabbing; }
 #rotate {
+  pointer-events:auto; white-space:nowrap;
   min-height:clamp(48px,4.7vw,68px); min-width:clamp(126px,11.5vw,176px);
   display:flex; align-items:center; justify-content:center; border-radius:99px; font-size:clamp(18px,1.5vw,23px); letter-spacing:.04em;
   background:#fffcf5e0; gap:9px; padding:0 1.12em 0 .95em; box-shadow:0 3px 9px #9950300d,inset 0 1px 1px white;
@@ -130,19 +129,22 @@ kbd { background:#f5e6d7; padding:4px 6px; border-radius:6px; }
 }
 #rotate svg { height:1.7em; width:2em; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; }
 #rotate[aria-pressed="true"] { background:#bb5a31; color:white; box-shadow:none; }
-#reset { position:absolute; bottom:calc(5.5vh + env(safe-area-inset-bottom)); right:var(--pad); }
+footer .round {
+  pointer-events:auto; position:absolute; bottom:calc(var(--diameter) * .5);
+}
+#help { left:0; }
+#reset { right:0; }
 #reset[hidden] { display:none; }
 @media(max-width:850px) {
-  .tools { gap:9px; }
   #rotate { font-size:17px; gap:6px; padding:0 16px 0 13px; min-width:116px; }
 }
-@media(max-width:720px) {
-  #reset { top:calc(80px + 3vh + env(safe-area-inset-top)); bottom:auto; height:38px; }
+@media(max-width:560px) {
+  /* Keep the side controls clear of the three portraits on small screens. */
+  footer .round { top:calc(.5em - 21px); bottom:auto; height:42px; }
+  h1 img { height:clamp(23px,6.8vw,27px); }
+  h1 img:first-child { height:clamp(27px,7.8vw,31px); }
 }
 @media(max-width:409px) {
-  h1 img { height:22px; }
-  h1 img:first-child { height:25px; }
-  .tools { gap:7px; }
   .round { height:40px; }
   :root { --pad:14px; }
 }
@@ -150,8 +152,8 @@ kbd { background:#f5e6d7; padding:4px 6px; border-radius:6px; }
   #rotate { font-size:16px; min-width:100px; min-height:44px; padding:0 12px; }
   h1 { gap:4px; }
 }
-@media(orientation:landscape) and (max-width:670px) {
-  #reset { top:auto; bottom:13px; }
+@media(orientation:landscape) and (max-height:490px) {
+  footer .round { top:auto; bottom:calc(var(--diameter) * .5 - 20px); height:40px; }
 }
 
 .choice .portrait img { object-fit:cover; }

@@ -6,7 +6,7 @@
   <title>うちも｜猫をなでる3Dゲーム</title>
   <meta name="description" content="好きな猫を選んで、指やマウスでやさしくなでてみよう。ふわふわの3匹と過ごす小さな3Dゲーム。">
   <link rel="icon" href="assets/paw.svg">
-  <link rel="stylesheet" href="style.css?v=uchimo1">
+  <link rel="stylesheet" href="style.css?v=uchimo2">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -16,19 +16,17 @@
     <canvas id="scene" aria-label="3Dの猫。指やマウスでなでるか、スペースキーを押して遊べます。"></canvas>
     <header>
       <h1><img src="assets/paw.svg" alt=""><img src="assets/wordmark.svg?v=uchimo1" alt="うちも"></h1>
-      <div class="tools">
-        <button id="rotate" aria-label="回転モード" aria-pressed="false" title="猫の上でもドラッグで回転">
-          <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M8 16C-2 13 1 6 14 6c15 0 16 11 0 11m3.4-3.6L13.5 17l3.9 3.4"/></svg>回転
-        </button>
-        <button id="help" class="round" aria-label="遊び方" title="遊び方">
-          <svg viewBox="0 0 24 24"><path d="M7.7 8a4.4 4.4 0 0 1 4.5-4c4.5 0 6 4.6 2.6 7.1-1.5 1.1-2.8 1-2.8 3.6"/><circle cx="12" cy="19.2" r="1.35" fill="currentColor" stroke="none"/></svg>
-        </button>
-      </div>
+      <button id="rotate" aria-label="回転モード" aria-pressed="false" title="猫の上でもドラッグで回転">
+        <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M8 16C-2 13 1 6 14 6c15 0 16 11 0 11m3.4-3.6L13.5 17l3.9 3.4"/></svg>回転
+      </button>
     </header>
-    <button id="reset" class="round" hidden title="最初の向きに戻す" aria-label="最初の向きに戻す">
-      <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
-    </button>
     <footer>
+      <button id="help" class="round" aria-label="遊び方" title="遊び方">
+        <svg viewBox="0 0 24 24"><path d="M7.7 8a4.4 4.4 0 0 1 4.5-4c4.5 0 6 4.6 2.6 7.1-1.5 1.1-2.8 1-2.8 3.6"/><circle cx="12" cy="19.2" r="1.35" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="reset" class="round" hidden title="最初の向きに戻す" aria-label="最初の向きに戻す">
+        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
+      </button>
       <div id="hint">やさしくなでてね</div>
       <div id="picker" role="group" aria-label="猫を選ぶ"></div>
     </footer>
