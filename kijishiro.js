@@ -57,13 +57,16 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     ring[1]*=1-spec.jaw*soft(-.12,-.68,ring[0]);
     ring[5]-=spec.jaw*.46*soft(-.13,-.36,ring[0])*soft(-.82,-.63,ring[0]);
   }
-  // Both juveniles have a shorter chin and a shallower slope
-  // between the temples and the forehead than the adult cats.
-  if(spec.chin)for(const ring of skull){
+  // Shape the chin below the whisker pads independently of the temples.
+  // Move entire lower sections forward so the underside stays closed.
+  if(spec.chin!==undefined)for(const ring of skull){
     const y=ring[0];
+    const chin=(spec.chinFullness??0)*soft(-.54,-.83,y);
     ring[1]*=1+.045*soft(.08,.52,y)-.022*bell((y+.19)/.185);
+    ring[1]*=1+chin;
+    for(let i=2;i<=5;i++)ring[i]+=.48*chin;
     ring[0]+=spec.chin*soft(-.47,-.88,y);
-    ring[5]+=.043*bell((y+.44)/.096)-.023*bell((y+.576)/.089);
+    ring[5]+=.04*bell((y+.44)/.096);
   }
   // Blend the cheek into the temples over a broad arc. The forward
   // volume starts lower, clear of the eyelids and the nose bridge.
@@ -85,7 +88,10 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     const pad=bell((a-.21)/.191,(y+.546)/.127);
     const nose=bell(x/.151,(y+.396)/.082);
     const lip=bell(x/.056,(y+.599)/.084);
-    const sculpt=(mid-face)*bell(x/spread)-.159*socket+.074*bell((a-.414)/.192,(y-.095)/.152)+.037*brow+.063*cheek
+    // Round the paired pads above the mouth and recess the lip just
+    // enough for the lower jaw to read separately in profile.
+    const muzzle=spec.chinFullness ? .021*pad-.012*bell((a-.13)/.23,(y+.666)/.043) : 0;
+    const sculpt=(mid-face)*bell(x/spread)-.159*socket+.074*bell((a-.414)/.192,(y-.095)/.152)+.037*brow+.063*cheek+muzzle
       +.085*pad+.023*nose-.015*lip-.016*bell((a-.113)/.037,(y+.437)/.031)
       -.01*bell((a-.159)/.217,(y+.699-.078*a)/.037);
     const fullness=spec.cheek?cheekFullness(y)*.86*bell((a-.49)/.36)*soft(.11,.33,a)*soft(-.06,-.25,y):0;
