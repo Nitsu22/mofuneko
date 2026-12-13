@@ -120,15 +120,18 @@ kbd { background:#f5e6d7; padding:4px 6px; border-radius:6px; }
 
 #scene, #scene.rotate { cursor:grab; }
 #scene.turning { cursor:grabbing; }
-#rotate {
+#mode {
   pointer-events:auto; white-space:nowrap;
   min-height:clamp(48px,4.7vw,68px); min-width:clamp(126px,11.5vw,176px);
   display:flex; align-items:center; justify-content:center; border-radius:99px; font-size:clamp(18px,1.5vw,23px); letter-spacing:.04em;
-  background:#fffcf5e0; gap:9px; padding:0 1.12em 0 .95em; box-shadow:0 3px 9px #9950300d,inset 0 1px 1px white;
+  background:#fffcf5e0; column-gap:9px; padding:0 .85em; box-shadow:0 3px 9px #9950300d,inset 0 1px 1px white;
   transition:background .18s, color .18s;
 }
-#rotate svg { height:1.7em; width:2em; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; }
-#rotate[aria-pressed="true"] { background:#bb5a31; color:white; box-shadow:none; }
+#mode span { display:flex; align-items:center; column-gap:inherit; }
+#mode img { width:1.55em; height:1.55em; }
+#mode:not(.petting) .to-rotate, #mode.petting .to-pet { display:none; }
+#mode svg { height:1.7em; width:2em; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; }
+#mode.petting { background:#bb5a31; color:white; box-shadow:none; }
 footer .round {
   pointer-events:auto; position:absolute; bottom:calc(var(--diameter) * .5);
 }
@@ -136,7 +139,7 @@ footer .round {
 #reset { right:0; }
 #reset[hidden] { display:none; }
 @media(max-width:850px) {
-  #rotate { font-size:17px; gap:6px; padding:0 16px 0 13px; min-width:116px; }
+  #mode { font-size:17px; gap:6px; padding:0 12px; min-width:116px; }
 }
 @media(max-width:560px) {
   /* Keep the side controls clear of the three portraits on small screens. */
@@ -149,7 +152,7 @@ footer .round {
   :root { --pad:14px; }
 }
 @media(max-width:355px), (max-height:490px) {
-  #rotate { font-size:16px; min-width:100px; min-height:44px; padding:0 12px; }
+  #mode { font-size:16px; min-width:100px; min-height:44px; padding:0 9px; }
   h1 { gap:4px; }
 }
 @media(orientation:landscape) and (max-height:490px) {

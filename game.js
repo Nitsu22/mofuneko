@@ -100,13 +100,12 @@ function select(index){
   lastHit=lastEar=lastTail=-10;
   release();
   blinkAt=performance.now()/1000+3.46;
-  showHint();
-  resize();
+  mode(rotateMode);
 }
 
-let yaw=0,elevation=0,rotating=null,rotateMode=false;
+let yaw=0,elevation=0,rotating=null,rotateMode=true;
 let bounds=[],available,midline;
-const rotateButton=$('rotate'),resetButton=$('reset');
+const modeButton=$('mode'),resetButton=$('reset');
 function resize(){
   const w=innerWidth,h=innerHeight;
   const top=document.querySelector('header').getBoundingClientRect().bottom;
@@ -179,7 +178,7 @@ function mode(on){
     // Restore the rest pose before measuring the frame, even mid-stroke.
     pose(performance.now()*.001,0);
   }
-  rotateButton.setAttribute('aria-pressed',on);
+  modeButton.classList.toggle('petting',!on);
   canvas.classList.toggle('rotate',on);
   pointer=null;
   showHint();
@@ -192,9 +191,9 @@ function showHint(){
 function home(){
   yaw=elevation=0;
   cursor.set(0,0);
-  mode(false);
+  mode(rotateMode);
 }
-rotateButton.onclick=()=>mode(!rotateMode);
+modeButton.onclick=()=>mode(!rotateMode);
 resetButton.onclick=home;
 
 $('help').onclick=()=>{space=false;guide.showModal()};
@@ -272,7 +271,8 @@ canvas.addEventListener('pointerdown',touch);
 for(const event of ['pointercancel','pointerleave','pointerup','lostpointercapture'])canvas.addEventListener(event,release);
 window.addEventListener('keydown',e=>{
   if(guide.open||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(!rotateMode && e.code==='Space' && (!e.target.closest('button')||e.target.closest('.choice'))){
+  if(e.code==='Space' && (!e.target.closest('button')||e.target.closest('.choice'))){
+    if(rotateMode)mode(false);
     e.preventDefault();space=true;
     if(!e.repeat)keyboardTime=0;
   }

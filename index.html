@@ -6,18 +6,19 @@
   <title>うちも｜猫をなでる3Dゲーム</title>
   <meta name="description" content="好きな猫を選んで、指やマウスでやさしくなでてみよう。ふわふわの3匹と過ごす小さな3Dゲーム。">
   <link rel="icon" href="assets/paw.svg">
-  <link rel="stylesheet" href="style.css?v=uchimo2">
+  <link rel="stylesheet" href="style.css?v=uchimo3">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   </svg>
   <main>
-    <canvas id="scene" aria-label="3Dの猫。指やマウスでなでるか、スペースキーを押して遊べます。"></canvas>
+    <canvas id="scene" aria-label="3Dの猫。ドラッグで回転します。「なでる」を押すと、指やマウスでなでられます。"></canvas>
     <header>
       <h1><img src="assets/paw.svg" alt=""><img src="assets/wordmark.svg?v=uchimo1" alt="うちも"></h1>
-      <button id="rotate" aria-label="回転モード" aria-pressed="false" title="猫の上でもドラッグで回転">
-        <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M8 16C-2 13 1 6 14 6c15 0 16 11 0 11m3.4-3.6L13.5 17l3.9 3.4"/></svg>回転
+      <button id="mode">
+        <span class="to-pet"><img src="assets/hand.svg" alt="">なでる</span>
+        <span class="to-rotate"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M8 16C-2 13 1 6 14 6c15 0 16 11 0 11m3.4-3.6L13.5 17l3.9 3.4"/></svg>回転</span>
       </button>
     </header>
     <footer>
@@ -27,7 +28,7 @@
       <button id="reset" class="round" hidden title="最初の向きに戻す" aria-label="最初の向きに戻す">
         <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
       </button>
-      <div id="hint">やさしくなでてね</div>
+      <div id="hint">ドラッグで回転</div>
       <div id="picker" role="group" aria-label="猫を選ぶ"></div>
     </footer>
     <div id="message" role="status"></div>
@@ -36,9 +37,9 @@
     <button class="round" id="dismiss" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24"><use href="#close"/></svg></button>
     <img src="assets/paw.svg" alt="">
     <h2 id="guide-title">遊び方</h2>
-    <p>下の3匹から、好きな猫を選んでね。頭や背中、しっぽを指やマウスでゆっくりなぞってみよう。</p>
-    <p>背景をドラッグすると、いろんな角度から猫を見られるよ。「回転」をオンにすると猫がじっとして、どこをドラッグしても視点が動くよ。もう一度「回転」を押すとなでられるよ。</p>
-    <p class="keys"><kbd>Space</kbd> なでる　<kbd>1</kbd>〜<kbd>3</kbd> 猫を選ぶ<br><kbd>← →</kbd> 15°ずつ回転　<kbd>Home</kbd> 向きを戻す</p>
+    <p>下の3匹から好きな猫を選んでね。画面をドラッグすると、いろんな角度から猫を見られるよ。</p>
+    <p>右上の「なでる」を押して、頭や背中、しっぽをゆっくりなぞってみよう。「回転」を押すと、また猫の上でも視点を動かせるよ。</p>
+    <p class="keys"><kbd>Space</kbd> 頭をなでる　<kbd>1</kbd>〜<kbd>3</kbd> 猫を選ぶ<br><kbd>← →</kbd> 15°ずつ回転　<kbd>Home</kbd> 向きを戻す</p>
   </dialog>
   <script src="vendor/three.min.js"></script>
   <script src="assets/coats.js?v=lids3"></script>
@@ -46,6 +47,6 @@
   <script src="eyes.js?v=lids3"></script>
   <script src="kijishiro.js?v=iris2"></script>
   <script src="brush.js?v=iris2"></script>
-  <script src="game.js?v=uchimo1"></script>
+  <script src="game.js?v=uchimo3"></script>
 </body>
 </html>
