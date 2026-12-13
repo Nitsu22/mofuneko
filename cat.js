@@ -1,5 +1,5 @@
 // Each cat wears one fixed UV atlas. Only the offline baker reads the reference photographs.
-const cats = [
+const cats = typeof pageCats !== 'undefined' ? pageCats : [
   {name:'ちー', coat:'キジ白', sex:'メス', id:'chi', tail:0, eye:{x:.398,y:.081,half:.221,span:104}, width:1, skull:.903, rise:2.14, hip:2.44, length:1, reach:3.075},
   {name:'うー', coat:'キジとら', sex:'メス', id:'uu', tail:1, eye:{x:.403,y:.117,half:.215,span:103.5}, width:.958, skull:.866, rise:2.145, hip:2.337, length:1.034, reach:3.179},
   {name:'もー', coat:'しろくろ', sex:'メス', id:'moo', tail:2, eye:{x:.407,y:.105,half:.214,span:106}, width:1.011, skull:.907, rise:2.167, hip:2.34, length:1.028, reach:3.052}

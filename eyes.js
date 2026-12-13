@@ -16,11 +16,33 @@ function inSocket(col,row){
   return a>inner&&a<outer&&row>low&&row<high;
 }
 
-// Traced on the six open eyes in 猫別/4方向/*_正面.webp, in portrait
+// Traced on the individual open-eye reference images, in portrait
 // pixels from the iris centres. X points outwards, Y down. Each pair
 // follows the upper and lower wet margins from tear duct to temple.
 // Separate X coordinates let the lower lid turn back around the cornea.
 const eyeMargins={
+  // Maru's round inner corners and Kuru's slightly lower, closer set
+  // eyes, in the coordinate system of the two portrait texture tiles.
+  blaze:{
+    R:[
+      [[-48,14],[-47,1],[-42,-13],[-34,-26],[-22,-36],[-8,-41],[8,-42],[23,-38],[36,-30],[45,-18],[49,-6]],
+      [[-48,14],[-43,25],[-34,34],[-20,41],[-5,44],[10,43],[23,38],[34,30],[43,19],[48,6],[49,-6]]
+    ],
+    L:[
+      [[-48,14],[-46,0],[-42,-14],[-33,-27],[-21,-36],[-7,-42],[9,-43],[24,-39],[37,-30],[46,-18],[49,-6]],
+      [[-48,14],[-43,25],[-34,34],[-20,41],[-4,44],[11,43],[24,38],[35,30],[43,19],[48,6],[49,-6]]
+    ]
+  },
+  spot:{
+    R:[
+      [[-46,19],[-45,6],[-40,-9],[-33,-21],[-22,-31],[-10,-37],[4,-39],[18,-37],[31,-32],[40,-24],[45,-14]],
+      [[-46,19],[-41,27],[-31,34],[-17,39],[-4,41],[10,39],[24,34],[35,25],[42,13],[45,0],[45,-14]]
+    ],
+    L:[
+      [[-46,19],[-45,5],[-40,-9],[-32,-22],[-21,-32],[-9,-37],[4,-39],[19,-37],[31,-32],[41,-24],[45,-14]],
+      [[-46,19],[-41,27],[-30,34],[-17,39],[-3,41],[11,39],[24,34],[35,25],[42,13],[45,0],[45,-14]]
+    ]
+  },
   chi:{
     R:[
       [[-48,28],[-47,15],[-45,3],[-40,-8],[-32,-17],[-21,-25],[-10,-31],[2,-34.5],[13,-35],[24,-34],[34,-32],[42,-29],[47,-23]],
@@ -74,7 +96,7 @@ function makeEyes(spec,head,headPoint,fur,uniforms,maps){
     const rig=new THREE.Group();
     const centre=headPoint(1+Math.asin(eye.x/.993)/(2*PI),rowFor(eye.y)/152);
     rig.position.set(s*(eye.x-offset),eye.y,centre.z-.229);
-    rig.scale.set(1/spec.skull,1/.747,1/.994);
+    rig.scale.set(1/spec.skull,1/head.scale.y,1/.994);
     head.add(rig);
     const globe=new THREE.SphereGeometry(radius,64,44);
     const {position,uv}=globe.attributes;
@@ -105,7 +127,7 @@ function makeEyes(spec,head,headPoint,fur,uniforms,maps){
         const a=Math.round(abs(col-96)*3);
         const u=(a-first)/(last-first),q=2*u-1;
         const {x,y}=curve.getPoint(min(1,max(0,u)));
-        const row=rowFor(eye.y-y*spec.skull*scale/.747);
+        const row=rowFor(eye.y-y*spec.skull*scale/head.scale.y);
         const width=headPoint(.25,row/152).x;
         const angle=96/PI*Math.asin((eye.x+x*scale)/width);
         const start=rowFor(lidCurve(eye,col));
@@ -145,7 +167,7 @@ function makeEyes(spec,head,headPoint,fur,uniforms,maps){
           return at(col,a).lerp(at(col,a+1),row-a);
         }
         const p=at(col+spread(i,j)*move,row);
-        const dx=(p.x-rig.position.x)*spec.skull,dy=(p.y-rig.position.y)*.747;
+        const dx=(p.x-rig.position.x)*spec.skull,dy=(p.y-rig.position.y)*head.scale.y;
         const depth2=radius*radius-dx*dx-dy*dy;
         if(depth2<=0)return p;
         const z=rig.position.z+sqrt(depth2)/.994;

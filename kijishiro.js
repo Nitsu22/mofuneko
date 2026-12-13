@@ -1,4 +1,4 @@
-// All three cats rest along +Z. Positive Y is up, and the floor is at Y=0.
+// All cats rest along +Z. Positive Y is up, and the floor is at Y=0.
 function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   const {PI,sin,cos,sqrt,abs,pow,min,max,exp,hypot}=Math;
   const TAU=PI*2, V=THREE.Vector3, clamp=x=>min(1,max(0,x));
@@ -10,7 +10,7 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   let seed=1122;
   const random=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
   const cat=new THREE.Group(), hits=[], head=group(cat,0,spec.rise,1.90);
-  head.scale.set(spec.skull,.747,.994);
+  head.scale.set(spec.skull,spec.faceHeight??.747,.994);
   cat.name=spec.name;
   head.name='headPivot';
   const body=group(cat,0,.965,0);
@@ -52,6 +52,11 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     [.93,.259,-.081,-.253,.119,.119,.379],
     [.945,0,-.082,-.082,-.082,-.082,.38]
   ];
+  // Taper the lower jaw below the eye sockets without distorting the lids.
+  if(spec.jaw)for(const ring of skull){
+    ring[1]*=1-spec.jaw*soft(-.12,-.68,ring[0]);
+    ring[5]-=spec.jaw*.46*soft(-.13,-.36,ring[0])*soft(-.82,-.63,ring[0]);
+  }
   function skullAt(y){
     let i=0;
     while(i<skull.length-2 && skull[i+1][0]<y)i++;
@@ -84,15 +89,16 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   // Broad, cupped ear base with a folded outer rim and a forward facing tip.
   function earPoint(u,h){
     const c=cos(TAU*u),s=sin(TAU*u);
-    const r=pow(1-h,.521)*(1-.12*h)*soft(0,.322,h);
+    const root=spec.earHeight?soft(.12,.53,h):1;
+    const r=pow(1-h,.521)*(1-.12*h)*soft(0,.322,h)*(.72+.28*root);
     const rim=.047*bell((abs(s)-.846)/.135)*max(0,c);
     const bowl=.289*soft(.05,.994,c)*sin(h*PI);
-    return new V((.447*s-.044*c)*r+.345*h,1.369*h-.121+.048*c*r,
+    return new V((.447*s-.044*c)*r+.345*h-.089*(1-root),1.369*h-.121+.048*c*r,
       (.51*c+.067*s+rim)*r+.347*h-.092-bowl);
   }
   // Control points measured in the floor frame. The hook is a short
   // off-centre fold at the sacrum, not the tip of a full-length spiral.
-  const chi=spec.id==='chi';
+  const chi=spec.tail===0;
   const curve=chi ? [
     [.113,.982,-2.697],[.274,.661,-2.942],[.589,.263,-2.811],
     [.834,.237,-2.645],[1.037,.388,-2.472],[1.178,.408,-2.339],
@@ -102,16 +108,22 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     [.633,.224,-2.835],[.997,.222,-2.55],[1.268,.219,-2.175],
     [1.37,.216,-1.735],[1.381,.213,-1.268],[1.346,.202,-.899]
   ];
-  if(spec.id==='moo')curve.push([1.266,.189,-.429],[1.196,.181,.144],
+  if(spec.tail===2)curve.push([1.266,.189,-.429],[1.196,.181,.144],
     [1.128,.169,.684]);
+  // Keep the tail close to narrower flanks and rooted in the longer rump.
+  if(spec.tailWidth)for(const point of curve){
+    point[0]*=spec.tailWidth;
+    point[1]*=spec.tailWidth;
+    point[2]*=1+(spec.length-1)*soft(-1,-2.9,point[2]);
+  }
   const tailPath=new THREE.CatmullRomCurve3(curve.map(p=>new V(...p)));
   const tail=group(cat,...tailPath.points[0].toArray());
   function tailPoint(u,v){
     const f=min(1,v/.936),theta=max(0,(v-.936)/.064)*PI/2;
     const a=tailPath.getPointAt(f),dir=tailPath.getTangentAt(f);
     const side=new V(-dir.z,0,dir.x).normalize(),up=side.clone().cross(dir);
-    const r=soft(0,.061,f)*(chi ? .237-.061*soft(.56,1,f) :
-        .233-.052*f+.015*sin(PI*f)-(spec.id==='moo'?.024*soft(.61,1,f):0));
+    const r=(spec.tailWidth??1)*soft(0,.061,f)*(chi ? .237-.061*soft(.56,1,f) :
+        .233-.052*f+.015*sin(PI*f)-(spec.tail===2?.024*soft(.61,1,f):0));
     a.addScaledVector(side,r*sin(TAU*u)*cos(theta))
       .addScaledVector(up,r*cos(TAU*u)*cos(theta)).addScaledVector(dir,r*sin(theta));
     a.y=max(.012,a.y);
@@ -134,6 +146,7 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   for(const ring of trunk){
     const [z]=ring;
     ring[3]+=(spec.hip-2.44)*soft(1.32,.34,z)*soft(-3.03,-1.758,z);
+    if(spec.limb)ring[3]-=(1-spec.limb)*(.49*soft(.31,.85,z)*soft(1.78,1.05,z)+.79*bell((z+2.47)/.48));
     if(z<0)ring[0]*=spec.length;
   }
   // Flexed stifle in front of the hip, armpit behind the shoulder.
@@ -183,9 +196,18 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
     [-1.397,.664,.19,.307,.203],[-1.246,.65,.167,.251,.159],
     [-1.156,.64,.15,.149,.128],[-1.102,.637,.149,0,0]
   ];
+  if(spec.limb){
+    // Scale the limb sections about the floor, preserving paw contact.
+    for(const ring of [...foreleg,...hindleg]){
+      ring[1]*=spec.limb;
+      ring[2]*=spec.limb;
+      ring[3]*=spec.limb;
+      ring[4]*=spec.limb;
+    }
+  }
   // Four separate digit lobes, flexor pads and a central metacarpal pad.
   function pawRelief(dx,z,front) {
-    const a=abs(dx), b=z-(front?spec.reach-.505:-1.662);
+    const a=abs(dx)/(spec.limb??1), b=z-(front?spec.reach-.505:-1.662);
     return .049*bell(a/.158,b/.127)+.044*bell((a-.074)/.063,(b-.25)/.106)
       +.039*bell((a-.2)/.061,(b-.175)/.096);
   }
@@ -195,7 +217,8 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
       const [z,x,y,rx,ry]=section(rings,v*(rings.length-1));
       const c=cos(u*TAU),dx=-sin(u*TAU)*rx,t=abs(dx);
       const tip=soft(-.53,-.093,z-(front?spec.reach:-1.102));
-      const toe=(bell(t/.021)+bell((t-.153)/.019))*tip;
+      const digit=t/(spec.limb??1);
+      const toe=(bell(digit/.021)+bell((digit-.153)/.019))*tip;
       const px=x*side+dx, height=max(.012,y+c*ry-.026*toe*max(0,c)-.038*tip*(1-max(0,c)));
       const print=pawRelief(dx,z,front)*soft(.153,.056,height);
       const base=height+soft(.083,.012,height)*soft(.255,.19,t)*soft(-.78,-.46,z-(front?spec.reach:-1.102))*.038;
@@ -414,10 +437,10 @@ function makeRestingCat(spec,uniforms,density,maps=catMaps(spec)) {
   fur(tail,'tail',tailPoint,34500);
   fur(head,'head',headPoint,114000);
   for(const s of [-1,1]){
-    const ear=group(head,.578*s,.305,.153-.079*s);
-    ear.scale.x=s;
+    const ear=group(head,.578*s,.305,.153-(spec.earTilt ? .024 : .079)*s);
+    ear.scale.set(s,spec.earHeight??1,1);
     ear.rotation.y=s*.716;
-    ear.rotation.z=-s*.014;
+    ear.rotation.z=-s*(spec.earTilt??.014);
     ears.push(ear);
     fur(ear,'ear',earPoint,12300,s);
     fur(cat,'paw',legPoint(foreleg,s),21900,s);

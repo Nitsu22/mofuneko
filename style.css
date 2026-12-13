@@ -162,3 +162,28 @@ footer .round {
 .choice .portrait img { object-fit:cover; }
 .choice .portrait .crop { display:block; width:100%; height:100%; border-radius:50%; overflow:hidden; }
 .choice .crop img { transform:translateY(28%) scale(1.74); }
+
+/* The two games share controls. Only the neighbouring collection is linked. */
+.collection { display:flex; align-items:center; gap:clamp(20px,2.2vw,36px); }
+.collection a {
+  display:inline-flex; gap:9px; align-items:center; min-height:44px;
+  font-size:clamp(14px,1.1vw,17px); letter-spacing:.055em; white-space:nowrap;
+  color:#81553d; text-decoration:none; pointer-events:auto; touch-action:manipulation;
+}
+.collection a::before { content:""; height:1.3em; width:1px; background:#84523344; margin-right:9px; }
+.collection a svg {
+  width:1.1em; height:1.1em; stroke:currentColor; stroke-width:2.1;
+  fill:none; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s;
+}
+.collection a:hover { color:#b05221; }
+.collection a:hover svg { transform:translateX(3px); }
+.collection a:focus-visible { outline:3px solid #a54c24; outline-offset:4px; border-radius:6px; }
+.siblings { background:radial-gradient(ellipse at 48% 38%,#fffcf0 0%,#edf3e5 53%,#cdddd2 100%); }
+.siblings h1 img:last-child { aspect-ratio:148/40; }
+.siblings .choice .crop img { transform:none; }
+@media(max-width:560px) {
+  header { align-items:flex-start; }
+  .collection { flex-direction:column; align-items:flex-start; gap:0; padding-top:8px; }
+  .collection a { font-size:14px; gap:5px; padding:0 6px; margin-left:1px; }
+  .collection a::before { display:none; }
+}

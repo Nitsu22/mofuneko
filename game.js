@@ -53,7 +53,7 @@ function placeTailShadow(){
   const part=model.hits.find(obj=>obj.name==='tail');
   const {cols,rows}=part.geometry.userData;
   const pos=part.geometry.attributes.position,centre=new THREE.Vector3();
-  const count=current===0?7:current===1?13:17;
+  const count=[7,13,17][cats[current].tail];
   for(let k=0;k<=count;k++){
     const i=Math.round(k*.935*rows/count)*(cols+1);
     centre.fromBufferAttribute(pos,i).lerp(new THREE.Vector3().fromBufferAttribute(pos,i+cols/2),.5).add(model.tail.position);
@@ -73,14 +73,14 @@ const caster=new THREE.Raycaster();
 const buttons=cats.map(({name},i)=>{
   const button=document.createElement('button');
   button.className='choice';
-  button.title=name+'（'+cats[i].coat+'・'+cats[i].sex+'）';
+  button.title=name+'（'+[cats[i].coat,cats[i].sex].filter(Boolean).join('・')+'）';
   button.innerHTML=`<span class="portrait"><span class="crop"><img src="${portraits[cats[i].id]}" draggable="false" alt=""></span></span><span class="name">${name}</span>`;
   button.addEventListener('click',()=>select(i));
   picker.append(button);
   return button;
 });
 function select(index){
-  if(current===index) return;
+  if(!cats[index]||current===index) return;
   if(model){
     scene.remove(model.cat);
     Object.values(model.maps).forEach(map=>map.dispose());
@@ -282,7 +282,7 @@ window.addEventListener('keydown',e=>{
     orbit(e.key==='ArrowRight'?Math.PI/12:e.key==='ArrowLeft'?-Math.PI/12:0,
       e.key==='ArrowDown'?.06:e.key==='ArrowUp'?-.06:0);
   }
-  if(/^[123]$/.test(e.key)&&!e.repeat)select(Number(e.key)-1);
+  if(/^[1-9]$/.test(e.key)&&!e.repeat)select(Number(e.key)-1);
 });
 window.addEventListener('keyup',e=>{if(e.code==='Space')space=false});
 window.addEventListener('blur',()=>{space=false;release()});
@@ -320,7 +320,7 @@ function pose(t,dt){
   head.position.x=.052*nuzzle;
   tail.rotation.y=motion*(.009*Math.sin(2.12*t)+.033*Math.sin(8*t)*Math.exp(-2.34*(t-lastTail)));
   const flick=motion*(.064*Math.sin(15*t)*Math.exp(-4*(t-lastEar))+.1*Math.pow(Math.max(0,Math.cos(2.35*t)),38));
-  const earTilt=.014;
+  const earTilt=cats[current].earTilt??.014;
   ears[0].rotation.z=earTilt+flick;
   ears[1].rotation.z=-earTilt-.68*flick;
   if(t>blinkAt+.14)blinkAt=t+3.35+Math.random()*3;
