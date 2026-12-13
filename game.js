@@ -62,29 +62,14 @@ function placeTailShadow(){
 }
 
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
-const meter=$('meter'),hint=$('hint'),picker=$('picker'),guide=$('guide');
+const hint=$('hint'),picker=$('picker'),guide=$('guide');
 const score=cats.map(()=>0);
 let model,current=-1,unit=1;
-let joy=0,squint=0,blinkAt=3.8,lastHit=-10,lastHeart=-10,lastEar=-10,lastTail=-10;
+let joy=0,squint=0,blinkAt=3.8,lastHit=-10,lastEar=-10,lastTail=-10;
 let pointer=null,space=false,keyboardTime=0,lean=0;
 const cursor=new THREE.Vector2(),look=new THREE.Vector2();
 const caster=new THREE.Raycaster();
 
-for(let i=0;i<5;i++){
-  meter.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 24 24" aria-hidden="true">
-    <clipPath id="level${i}"><rect y="24" width="24" height="24"/></clipPath>
-    <use href="#heart" class="empty"/><use href="#heart" clip-path="url(#level${i})" class="filled"/>
-  </svg>`);
-}
-function drawMeter(){
-  const value=score[current];
-  meter.setAttribute('aria-valuenow',Math.floor(value));
-  for(let i=0;i<5;i++){
-    const rect=meter.children[i].querySelector('rect');
-    const fill=1-Math.max(0,Math.min(1,value/20-i));
-    rect.setAttribute('y',fill===1?24:fill*21);
-  }
-}
 const buttons=cats.map(({name},i)=>{
   const button=document.createElement('button');
   button.className='choice';
@@ -114,10 +99,7 @@ function select(index){
   lean=joy=squint=0;
   lastHit=lastEar=lastTail=-10;
   release();
-  $('effects').replaceChildren();
-  for(const icon of meter.children)icon.classList.remove('pop');
   blinkAt=performance.now()/1000+3.46;
-  drawMeter();
   showHint();
   resize();
 }
@@ -127,8 +109,8 @@ let bounds=[],available,midline;
 const rotateButton=$('rotate'),resetButton=$('reset');
 function resize(){
   const w=innerWidth,h=innerHeight;
-  const top=Math.max(meter.getBoundingClientRect().bottom,$('help').getBoundingClientRect().bottom);
-  const bottom=(rotateMode?views:hint.offsetHeight?hint:picker).getBoundingClientRect().top;
+  const top=document.querySelector('header').getBoundingClientRect().bottom;
+  const bottom=(hint.offsetHeight?hint:picker).getBoundingClientRect().top;
   available=Math.max(98,bottom-top);
   midline=(top+bottom)/2;
   renderer.setPixelRatio(Math.min(Math.max(1.5,devicePixelRatio),2,Math.sqrt(4100000/(w*h))));
@@ -181,24 +163,12 @@ function orbit(dx,dy){
   camera.up.set(s*sp,cp,-c*sp);
   camera.position.set(-s*cp,sp,c*cp).multiplyScalar(15).add(target);
   camera.lookAt(target);
-  for(const [i,button] of [...views.children].entries()){
-    const [az,el]=directions[i];
-    button.setAttribute('aria-pressed',Math.abs(Math.sin((yaw-az)*.5))+Math.abs(el-elevation)<.01);
-  }
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   model.cat.updateMatrixWorld();
   resetButton.hidden=Math.abs(Math.sin(yaw/2))+Math.abs(elevation)<.005;
 }
-const views=$('views');
-const directions=[[0,0],[-Math.PI/2,0],[Math.PI,Math.PI/2],[0,-Math.PI/2],[Math.PI,0],[Math.PI/2,0]];
-[...views.children].forEach((button,i)=>button.onclick=()=>{
-  yaw=elevation=0;
-  orbit(...directions[i]);
-});
 function mode(on){
-  hint.hidden=on;
-  views.hidden=!on;
   rotateMode=on;
   if(on){
     cursor.set(0,0);look.set(0,0);
@@ -227,44 +197,6 @@ function home(){
 rotateButton.onclick=()=>mode(!rotateMode);
 resetButton.onclick=home;
 
-// A low rumble with an irregular pulse, a breathing envelope and soft air noise.
-// Construct the sound only after a user gesture. No audio files or network requests.
-let audio,volume;
-const sound=$('sound');
-function initAudio(){
-  audio=new AudioContext();
-  const rate=audio.sampleRate,buffer=audio.createBuffer(1,rate*8,rate),wave=buffer.getChannelData(0);
-  let phase=0,noise=0;
-  for(let i=0;i<wave.length;i++){
-    const t=i/rate,breath=Math.sin(t*Math.PI/2),b=Math.abs(breath);
-    phase+=Math.PI*2*(25+breath*1.65+.48*Math.sin(t*17)+Math.random()*.25)/rate;
-    noise=noise*.935+.065*(Math.random()*2-1);
-    const pulse=(.5+.5*Math.sin(phase))**3;
-    const throat=.48*Math.sin(phase*2)+.26*Math.sin(phase*3)+.19*Math.sin(phase*4);
-    wave[i]=(.21+.79*b**.55)*(.27*throat+.43*pulse*(throat+noise*3)+noise*.56)
-        *Math.min(1,t*14,(8-t)*14);
-  }
-  volume=audio.createGain();
-  volume.gain.value=0;
-  const source=audio.createBufferSource();
-  source.buffer=buffer;source.loop=true;
-  source.connect(volume).connect(audio.destination);
-  source.start();
-}
-sound.addEventListener('click',async()=>{
-  const enable=sound.getAttribute('aria-pressed')!=='true';
-  try{
-    if(enable){
-      if(!audio)initAudio();
-      await audio.resume();
-    }else await audio.suspend();
-    sound.setAttribute('aria-pressed',enable);
-    sound.title=enable?'サウンドをオフ':'サウンドをオン';
-  }catch{
-    $('message').textContent='このブラウザでは音を再生できません。';
-    setTimeout(()=>$('message').textContent='',2600);
-  }
-});
 $('help').onclick=()=>{space=false;guide.showModal()};
 $('dismiss').onclick=()=>guide.close();
 guide.addEventListener('click',e=>{
@@ -272,25 +204,7 @@ guide.addEventListener('click',e=>{
   if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) guide.close();
 });
 
-function heart(x,y,burst=false){
-  if(reduceMotion.matches)return;
-  const element=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  element.setAttribute('viewBox','0 0 24 24');
-  element.innerHTML='<use href="#heart"/>';
-  const size=(burst?18:13)+Math.random()*15,dx=(Math.random()-.5)*(burst?200:74);
-  element.style.cssText=`width:${size}px;left:${x-size/2}px;top:${y-size}px;fill:${Math.random()<.42?'#ff9a8c':'#f67570'}`;
-  $('effects').append(element);
-  const up=burst?140+Math.random()*77:95+Math.random()*27;
-  const anim=element.animate([
-    {opacity:0,transform:'translateY(-9px) scale(.5)'},
-    {opacity:1,offset:.2,transform:`translate(${dx*.34}px,-42px) scale(1.12) rotate(${dx/2}deg)`},
-    {opacity:.91,offset:.62},
-    {opacity:0,transform:`translate(${dx}px,-${up}px) scale(.7) rotate(${dx}deg)`}
-  ],{duration:burst?1350:1050,easing:'ease-out'});
-  anim.onfinish=()=>element.remove();
-}
-
-function stroke(point,part,dx,dy,x,y){
+function stroke(point,part,dx,dy){
   const t=performance.now()/1000;
   const dist=Math.min(.46,Math.hypot(dx,dy)/unit);
   drag.set(dx,-dy,0).transformDirection(camera.matrixWorld);
@@ -305,20 +219,8 @@ function stroke(point,part,dx,dy,x,y){
   }
   const before=score[current];
   score[current]=Math.min(100,before+dist*5.1);
-  if(before<100)drawMeter();
-  const level=Math.floor(score[current]/20);
-  if(level>Math.floor(before/20)){
-    const icon=meter.children[level-1];
-    icon.classList.add('pop');
-    if(level===5){
-      for(let i=0;i<8;i++)heart(x,y,true);
-      hint.textContent=cats[current].name+'はごきげん！';
-      hint.classList.remove('hide');
-      buttons[current].classList.add('happy');
-    }
-  }
+  if(before<100 && score[current]===100)showHint();
   if(score[current]<100)hint.classList.add('hide');
-  if(t-lastHeart>.29) {heart(x,y);lastHeart=t;}
 }
 
 // A gesture keeps its original meaning until release, even across the silhouette.
@@ -353,10 +255,10 @@ function touch(e){
   pointer=hit?{x,y,id:e.pointerId}:null;
   if(!hit){brush.end();return;}
   if(e.type==='pointerdown'){
-    stroke(hit.point,hit.object.name,0,unit*.032,x,y);
+    stroke(hit.point,hit.object.name,0,unit*.032);
   }else if(prev && prev.id===e.pointerId){
     const dx=x-prev.x,dy=y-prev.y;
-    if(dx||dy)stroke(hit.point,hit.object.name,dx,dy,x,y);
+    if(dx||dy)stroke(hit.point,hit.object.name,dx,dy);
   }
 }
 function release(){
@@ -385,11 +287,6 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(e.code==='Space')space=false});
 window.addEventListener('blur',()=>{space=false;release()});
 window.addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{
-  if(audio && sound.ariaPressed==='true'){
-    if(document.hidden)audio.suspend();else audio.resume();
-  }
-});
 
 let last=0;
 function frame(ms){
@@ -400,12 +297,10 @@ function frame(ms){
   if(space){
     const phase=keyboardTime*4.25;
     const pt=model.head.localToWorld(new THREE.Vector3(.58*Math.sin(phase),.51,.65));
-    const screen=pt.clone().project(camera);
-    stroke(pt,'head',unit*Math.cos(phase)*2.46*dt,0,(screen.x+1)*innerWidth/2,(1-screen.y)*innerHeight/2);
+    stroke(pt,'head',unit*Math.cos(phase)*2.46*dt,0);
     keyboardTime+=dt;
   }
   if(t-lastHit>.42)joy=Math.max(0,joy-dt*.95);
-  if(volume && audio.state==='running')volume.gain.setTargetAtTime(guide.open?0:joy*.37,audio.currentTime,.092);
   brush.step(t,dt,reduceMotion.matches);
   if(!rotateMode&&!rotating)pose(t,dt);
   renderCat();
